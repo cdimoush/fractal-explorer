@@ -1,0 +1,29 @@
+:root { color-scheme: dark; font: 14px/1.4 system-ui, sans-serif; color: #eef; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow: hidden; background: #040407; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; }
+#view { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#view:active { cursor: grabbing; }
+#fade { pointer-events: none; transition: opacity 0.6s; }
+#fade.out { opacity: 0; }
+#peek { position: fixed; width: 240px; height: 240px; padding: 0; background: none; border: 2px solid #fff9; border-radius: 4px; box-shadow: 0 6px 30px #000a; }
+@media (hover: hover) { #peek { pointer-events: none; } }
+#hud, #panel, #caption, #hint, #fallback, #toggle, #back { background: #0b0b14cc; border: 1px solid #ffffff22; border-radius: 8px; backdrop-filter: blur(8px); }
+#hud { position: fixed; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 12px; padding: 6px 10px; font-size: 12px; color: #bbc; font-variant-numeric: tabular-nums; pointer-events: none; }
+#hud b { color: #fff; font-weight: 600; }
+button, select { font: inherit; color: inherit; background: #1b1b2a; border: 1px solid #ffffff2e; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+#toggle { position: fixed; top: 12px; right: 12px; }
+#back { position: fixed; top: 12px; left: 12px; }
+#panel { position: fixed; top: 56px; right: 12px; width: 240px; max-height: calc(100dvh - 120px); overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+#panel label { display: flex; flex-direction: column; gap: 4px; }
+#panel label.row { flex-direction: row; align-items: center; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { padding: 0 0 4px; }
+#palettes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#palettes button { height: 30px; padding: 0; }
+#palettes button[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 1px; }
+#caption, #hint, #fallback { position: fixed; left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 14px; text-align: center; width: max-content; max-width: calc(100vw - 24px); }
+#caption { bottom: 56px; }
+#hint { top: 64px; pointer-events: none; font-size: 12px; }
+#fallback { top: 40%; max-width: min(420px, 90vw); }

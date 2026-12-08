@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Zoom into the Mandelbrot and Julia sets in real time, in your browser." />
+  <title>Fractal Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><circle cx='4' cy='4' r='3' fill='%2346a'/></svg>" />
+</head>
+<body>
+  <main>
+    <canvas id="view" aria-label="Fractal view. Drag or use arrow keys to pan, scroll or plus and minus to zoom."></canvas>
+    <canvas id="fade" aria-hidden="true" hidden></canvas>
+    <button id="peek" aria-label="Open this Julia set full screen" hidden></button>
+
+    <div id="hud">
+      <span>zoom <b id="hud-zoom"></b></span>
+      <span>iterations <b id="hud-iter"></b></span>
+      <span>frame <b id="hud-ms"></b></span>
+      <span id="hud-tier"></span>
+    </div>
+
+    <button id="toggle" aria-expanded="false" aria-controls="panel">Controls</button>
+    <aside id="panel" hidden>
+      <label>Places
+        <select id="places"><option value="">Fly to…</option></select>
+      </label>
+      <fieldset>
+        <legend>Palette</legend>
+        <div id="palettes"></div>
+      </fieldset>
+      <label class="row"><input type="checkbox" id="cycle" /> Cycle colors</label>
+      <label>Iterations
+        <input type="range" id="iter" min="2" max="4.301" step="0.01" />
+      </label>
+      <label class="row"><input type="checkbox" id="iter-auto" checked /> Automatic depth</label>
+      <label>Formula
+        <select id="formula">
+          <option value="0">Mandelbrot</option>
+          <option value="1">Burning Ship</option>
+          <option value="3">Multibrot z³</option>
+          <option value="4">Multibrot z⁴</option>
+        </select>
+      </label>
+      <button id="home">Reset view</button>
+      <button id="save">Save PNG</button>
+    </aside>
+
+    <button id="back" hidden>← Mandelbrot</button>
+    <p id="caption" role="status" hidden></p>
+    <p id="hint">Drag to pan · scroll to zoom · hold Shift (or long-press) for Julia sets</p>
+    <p id="fallback" role="alert" hidden>This explorer needs WebGL2 with float render targets, which this browser or device does not provide. Try a current version of Chrome, Edge, Firefox or Safari.</p>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
