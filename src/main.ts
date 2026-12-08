@@ -5,7 +5,7 @@ import { IterParams, Renderer, Target } from './render/renderer';
 import { attachInput } from './ui/input';
 import { PLACES, Place, SEAHORSE } from './ui/places';
 import { decode, encode } from './ui/url';
-import { PERTURB_FROM, SPAN, View, clampZoom, home, iterations } from './ui/view';
+import { PERTURB_FROM, SPAN, View, clampZoom, home, iterations, maxZoom } from './ui/view';
 import type { OrbitRequest, OrbitResult } from './worker/orbit.worker';
 import OrbitWorker from './worker/orbit.worker?worker';
 
@@ -15,6 +15,8 @@ const renderer = Renderer.create(canvas);
 if (renderer) start(renderer);
 else $('fallback').hidden = false;
 
+const ZOOM_RATE = 0.00022; // per ms: doubles about every 3 s
+
 function start(r: Renderer): void {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const shared = decode(location.search);
@@ -22,6 +24,7 @@ function start(r: Renderer): void {
   let mandelbrot: View | null = null; // where to return from a Julia set
   let touring = !shared && !reducedMotion;
   let flight: ((dt: number) => boolean) | null = null;
+  let zooming = false; // toggled with the space bar
   let cycling = false;
   let phase = 0;
 
@@ -227,6 +230,7 @@ function start(r: Renderer): void {
 
   function openJulia(cx: number, cy: number): void {
     crossfade(() => {
+      zooming = false;
       mandelbrot = { ...view };
       view = { ...home(true), cx, cy, palette: view.palette, iter: view.iter };
       hidePeek();
@@ -234,6 +238,7 @@ function start(r: Renderer): void {
     });
   }
   const closeJulia = () => crossfade(() => {
+    zooming = false;
     view = { ...(mandelbrot ?? home()), palette: view.palette, iter: view.iter };
     mandelbrot = null;
     syncPanel();
@@ -247,6 +252,7 @@ function start(r: Renderer): void {
   /** Zoom out until both ends are in sight, pan across, zoom in. */
   function flyTo(place: Place): void {
     endTour();
+    zooming = false;
     input.stop();
     hidePeek();
     if (view.julia || view.formula) view = { ...home(), palette: view.palette, iter: view.iter };
@@ -286,7 +292,7 @@ function start(r: Renderer): void {
 
   function autoTour(dt: number): void {
     if (view.zoom >= SEAHORSE.zoom * 8) { touring = false; return; }
-    const factor = Math.exp(dt * 0.00022);
+    const factor = Math.exp(dt * ZOOM_RATE);
     view.zoom *= factor;
     // Close in on the target a little faster than the zoom, so it drifts to center.
     view.x = lerp(SEAHORSE.x, view.x, factor ** -1.6);
@@ -317,6 +323,14 @@ function start(r: Renderer): void {
     },
     preview: showPeek,
     endPreview: hidePeek,
+    toggleZoom: () => {
+      // Space also stops whatever else is moving.
+      if (touring || flight) endTour();
+      else zooming = !zooming;
+      input.stop();
+      $('caption').hidden = true;
+      $('hint').hidden = true;
+    },
     promote: (px, py) => {
       if (view.julia || view.formula !== 0) return;
       const p = planeAt(px, py);
@@ -359,6 +373,7 @@ function start(r: Renderer): void {
   };
   formula.onchange = () => {
     endTour();
+    zooming = false;
     hidePeek();
     mandelbrot = null;
     view = { ...home(false, Number(formula.value)), palette: view.palette, iter: view.iter };
@@ -376,10 +391,20 @@ function start(r: Renderer): void {
   };
   $('home').onclick = () => {
     endTour();
+    zooming = false;
     $('caption').hidden = true;
     view = { ...home(view.julia, view.formula), cx: view.cx, cy: view.cy, palette: view.palette, iter: view.iter };
     syncPanel();
   };
+
+  // A mouse click should not leave a control focused, or Space would press it again.
+  // Keyboard users (detail === 0) keep their focus.
+  window.addEventListener('click', (e) => {
+    if (e.detail > 0) (e.target as Element).closest<HTMLElement>('button, input')?.blur();
+  });
+  window.addEventListener('change', (e) => {
+    if (e.target instanceof HTMLSelectElement) e.target.blur();
+  });
 
   // ---- PNG export ---------------------------------------------------------------
   const save = $<HTMLButtonElement>('save');
@@ -455,6 +480,10 @@ function start(r: Renderer): void {
     if (touring) autoTour(dt);
     if (flight && flight(dt)) flight = null;
     input.step(dt);
+    if (zooming) {
+      view.zoom = clampZoom(view, view.zoom * Math.exp(dt * ZOOM_RATE));
+      if (view.zoom >= maxZoom(view)) zooming = false;
+    }
     if (cycling) phase = (phase + dt * 0.00006) % 1;
     render(now);
     present();
@@ -472,10 +501,10 @@ function start(r: Renderer): void {
       if (view.iter === 0) iterSlider.value = String(Math.log10(iterations(view)));
       // The URL follows the view once it stops changing.
       const next = `?${encode(view)}`;
-      if (next !== url) {
+      if (!touring && next !== url) {
         url = next;
         clearTimeout(urlTimer);
-        if (!touring) urlTimer = window.setTimeout(() => history.replaceState(null, '', url), 300);
+        urlTimer = window.setTimeout(() => history.replaceState(null, '', url), 300);
       }
     }
     requestAnimationFrame(tick);

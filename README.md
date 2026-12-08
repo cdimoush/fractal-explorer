@@ -12,6 +12,7 @@ npm run build   # static site in dist/
 ## Features
 
 - Drag, scroll, pinch, double-click and arrow keys, with inertia
+- Space starts and stops a steady zoom into the center of the view
 - Julia preview on Shift or long-press; click or tap it to open
 - Perturbation deep zoom to 10^34
 - Smooth coloring, six cosine palettes, color cycling

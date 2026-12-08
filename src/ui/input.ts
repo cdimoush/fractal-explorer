@@ -6,6 +6,7 @@ export interface InputHandlers {
   preview(x: number, y: number): void;
   endPreview(): void;
   promote(x: number, y: number): void;
+  toggleZoom(): void;
 }
 
 export function attachInput(el: HTMLElement, h: InputHandlers): { step(dt: number): void; stop(): void } {
@@ -97,6 +98,12 @@ export function attachInput(el: HTMLElement, h: InputHandlers): { step(dt: numbe
 
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+    if (e.key === ' ') {
+      if (e.target instanceof HTMLButtonElement) return; // Space presses a focused button
+      e.preventDefault();
+      if (!e.repeat) h.toggleZoom();
+      return;
+    }
     const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
     const pans: Record<string, [number, number]> = {
       ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60],
